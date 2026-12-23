@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           appointment_id: string
@@ -76,17 +77,18 @@ export type Database = {
           appointment_id: string
           clinic_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           event: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           actor?: string
           actor_user_id?: string | null
           appointment_id: string
           clinic_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event: string
           id?: string
         }
@@ -96,7 +98,7 @@ export type Database = {
           appointment_id?: string
           clinic_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event?: string
           id?: string
         }
@@ -143,6 +145,7 @@ export type Database = {
           therapist_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           appointment_id: string
@@ -238,6 +241,7 @@ export type Database = {
           therapist_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_date: string
           child_id: string
@@ -322,6 +326,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           attendance_date?: string
@@ -394,6 +399,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           attempts?: number
@@ -482,6 +488,7 @@ export type Database = {
           therapy_track: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           clinic_id: string
@@ -554,6 +561,7 @@ export type Database = {
           whatsapp_notification_lead_minutes: number
           whatsapp_to_sms_wait_minutes: number
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           call_enabled?: boolean
@@ -632,6 +640,7 @@ export type Database = {
           updated_at: string
           whatsapp_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           call_queue_id?: string | null
@@ -710,6 +719,7 @@ export type Database = {
           response_hash: string
           sender_phone: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           clinic_id: string
@@ -786,6 +796,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           audience?: string
@@ -867,6 +878,7 @@ export type Database = {
           updated_at: string
           validity_days: number | null
         }
+        ComputedFields: never
         Insert: {
           clinic_id: string
           created_at?: string
@@ -916,6 +928,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           appointment_id?: string | null
@@ -992,6 +1005,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clinic_id?: string | null
           created_at?: string
@@ -1031,6 +1045,7 @@ export type Database = {
           room_type: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number | null
           clinic_id: string
@@ -1079,6 +1094,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           attempts?: number
@@ -1161,6 +1177,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clinic_id: string
           created_at?: string
@@ -1203,6 +1220,7 @@ export type Database = {
           specialty: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability?: string | null
           clinic_id: string
@@ -1247,6 +1265,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           clinic_id?: string | null
           created_at?: string
@@ -1282,6 +1301,7 @@ export type Database = {
           total_selected: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clinic_id: string
           completed_at?: string | null
@@ -1333,6 +1353,7 @@ export type Database = {
           updated_at: string
           whatsapp_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           appointment_date?: string | null
           appointment_id?: string | null
@@ -1455,6 +1476,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           child_id?: string | null
@@ -1549,16 +1571,17 @@ export type Database = {
           clinic_id: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           provider_message_id: string | null
           received_at: string
           signature_valid: boolean
         }
+        ComputedFields: never
         Insert: {
           clinic_id?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           provider_message_id?: string | null
           received_at?: string
           signature_valid?: boolean
@@ -1567,7 +1590,7 @@ export type Database = {
           clinic_id?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           provider_message_id?: string | null
           received_at?: string
           signature_valid?: boolean
@@ -1597,6 +1620,7 @@ export type Database = {
           whatsapp_message_id: string | null
           whatsapp_status: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "appointments_clinic_id_fkey"
