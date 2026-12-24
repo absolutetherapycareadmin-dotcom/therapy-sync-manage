@@ -94,16 +94,26 @@ function AuthPage() {
 
   const onGoogle = async () => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      setBusy(false);
-      toast.error("Google sign-in failed. Please try again.");
-      return;
+    let redirected = false;
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error(`Google sign-in failed: ${result.error.message || "Please try again."}`);
+        return;
+      }
+      if (result.redirected) {
+        redirected = true;
+        return;
+      }
+    } catch (error) {
+      toast.error(
+        `Google sign-in failed: ${error instanceof Error ? error.message : "Please try again."}`,
+      );
+    } finally {
+      if (!redirected) setBusy(false);
     }
-    if (result.redirected) return;
-    setBusy(false);
   };
 
   return (

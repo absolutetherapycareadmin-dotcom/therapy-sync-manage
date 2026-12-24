@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { profileMetadataFromAuth } from "@/lib/profileMetadata";
 
 export type Profile = {
   id: string;
   clinic_id: string | null;
   full_name: string | null;
   email: string | null;
+  avatar_url: string | null;
   role: string;
 };
 
@@ -41,10 +43,11 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-async function loadContext(userId: string, email: string | null, name: string | null) {
+async function loadContext(userId: string, email: string | null, userMetadata: unknown) {
+  const metadata = profileMetadataFromAuth(email, userMetadata);
   const { data: existing } = await supabase
     .from("profiles")
-    .select("id, clinic_id, full_name, email, role")
+    .select("id, clinic_id, full_name, email, avatar_url, role")
     .eq("id", userId)
     .maybeSingle();
 
@@ -53,10 +56,35 @@ async function loadContext(userId: string, email: string | null, name: string | 
   if (!profile) {
     const { data: created } = await supabase
       .from("profiles")
-      .insert({ id: userId, email, full_name: name })
-      .select("id, clinic_id, full_name, email, role")
+      .insert({
+        id: userId,
+        email: metadata.email,
+        full_name: metadata.fullName,
+        avatar_url: metadata.avatarUrl,
+      })
+      .select("id, clinic_id, full_name, email, avatar_url, role")
       .maybeSingle();
     profile = (created as Profile | null) ?? null;
+  } else {
+    const updates: { full_name?: string; email?: string; avatar_url?: string } = {};
+    if (metadata.fullName && metadata.fullName !== profile.full_name) {
+      updates.full_name = metadata.fullName;
+    }
+    if (metadata.email && metadata.email !== profile.email) {
+      updates.email = metadata.email;
+    }
+    if (metadata.avatarUrl && metadata.avatarUrl !== profile.avatar_url) {
+      updates.avatar_url = metadata.avatarUrl;
+    }
+    if (Object.keys(updates).length > 0) {
+      const { data: updated } = await supabase
+        .from("profiles")
+        .update(updates)
+        .eq("id", userId)
+        .select("id, clinic_id, full_name, email, avatar_url, role")
+        .maybeSingle();
+      profile = (updated as Profile | null) ?? profile;
+    }
   }
 
   let clinic: Clinic | null = null;
@@ -86,9 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    const meta = nextSession.user.user_metadata as Record<string, unknown> | undefined;
-    const name = (meta?.["full_name"] as string) ?? (meta?.["name"] as string) ?? null;
-    const result = await loadContext(nextSession.user.id, nextSession.user.email ?? null, name);
+    const result = await loadContext(
+      nextSession.user.id,
+      nextSession.user.email ?? null,
+      nextSession.user.user_metadata,
+    );
     setProfile(result.profile);
     setClinic(result.clinic);
     setLoading(false);
