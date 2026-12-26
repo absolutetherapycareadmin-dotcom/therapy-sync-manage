@@ -22,6 +22,16 @@ function readHttpsUrl(value: string | null): string | null {
   }
 }
 
+function readHttpsUrlFromKeys(metadata: Record<string, unknown>, keys: string[]): string | null {
+  for (const key of keys) {
+    const value = metadata[key];
+    if (typeof value !== "string") continue;
+    const url = readHttpsUrl(value.trim());
+    if (url) return url;
+  }
+  return null;
+}
+
 export function profileMetadataFromAuth(
   email: string | null,
   userMetadata: unknown,
@@ -34,6 +44,6 @@ export function profileMetadataFromAuth(
   return {
     email: email?.trim() || null,
     fullName: readText(metadata, ["full_name", "name"]),
-    avatarUrl: readHttpsUrl(readText(metadata, ["avatar_url", "picture"])),
+    avatarUrl: readHttpsUrlFromKeys(metadata, ["avatar_url", "picture"]),
   };
 }
